@@ -965,6 +965,13 @@ body.is-ready .hero__shade { opacity: 1; transition-delay: 1s; }
 .hero__actions .btn--line::before { background: var(--cream); }
 .hero__actions .btn--line:hover { color: var(--forest); border-color: var(--cream); }
 
+.hero__note { flex: 0 0 100%; margin: .15rem 0 0; font-size: .8rem; line-height: 1.5; letter-spacing: .02em; color: rgba(246, 241, 231, .9); }
+@media (max-width: 640px) {
+    .hero__actions .btn--gold { order: 1; }
+    .hero__actions .hero__note { order: 2; margin: -.1rem 0 .2rem; }
+    .hero__actions .btn--line { order: 3; }
+}
+
 .hero__dek {
     font-size: clamp(.9rem, 1vw, .98rem);
     line-height: 1.72;
