@@ -105,7 +105,7 @@ const paint = () => {
 
     side.style.setProperty('--tone', drip.tone);
     const img = $('#bsBottleImg');
-    if (img) { img.src = drip.img.includes('/') ? `../assets/${drip.img}.png` : `../assets/drips/${drip.img}.png`; img.alt = drip.name; }
+    if (img) { img.src = drip.img.includes('/') ? `../assets/${drip.img}.webp` : `../assets/drips/${drip.img}.webp`; img.alt = drip.name; }
 
     const set = (sel, val) => { const el = $(sel); if (el) el.textContent = val; };
     set('#bsName',  drip.name);
