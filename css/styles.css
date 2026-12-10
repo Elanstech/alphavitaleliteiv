@@ -1287,6 +1287,42 @@ body.is-theater .fab, body.is-theater .totop { opacity: 0; pointer-events: none;
     .hero__for .loop { font-size: 1.15rem; }
 }
 
+/* ---------- phones: the headline, the button and the prices are there at once ----------
+   The preloader and the 1.25s wait for the glass held the H1 and "Begin
+   screening" back for about two seconds. On a phone that is two seconds of a
+   paid visit looking at a cream screen, so there the copy is simply present:
+   no curtain, no rise. The film still opens behind it. Desktop keeps the full
+   entrance. */
+.hero__prices { display: none; }
+@media (max-width: 780px) {
+    .pre { display: none; }
+    html.is-preloading { overflow: visible; }
+    .hero [data-rise],
+    body.is-ready .hero [data-rise] { opacity: 1; transform: none; transition: none; }
+    .hero__title .word > span,
+    body.is-ready .hero__title .word > span { transform: none; transition: none; }
+    /* the type is cream and sits on the film, so the film has to be fully
+       open behind it from the start: no arched window widening over cream */
+    .hero__screen,
+    body.is-ready .hero__screen { clip-path: none; transition: none; }
+    .hero__video,
+    body.is-ready .hero__video { transform: none; transition: none; }
+    .hero__shade,
+    body.is-ready .hero__shade { opacity: 1; transition: none; }
+
+    /* the copy starts a little higher so the button, the callback note and
+       the prices all clear the call bar on the first screen */
+    .hero__grid { padding-top: clamp(7.5rem, 29svh, 20rem); }
+
+    .hero__prices {
+        display: block; flex: 0 0 100%; order: 2;
+        margin: -.15rem 0 .25rem;
+        font-size: .8rem; line-height: 1.5; letter-spacing: .02em;
+        color: rgba(246, 241, 231, .9);
+    }
+    .hero__prices b { font-family: var(--data); font-weight: 600; color: var(--gold-lite); font-variant-numeric: tabular-nums; }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .hero__screen, body.is-ready .hero__screen { clip-path: none; transition: none; }
     .hero__video, body.is-ready .hero__video { transform: none; transition: none; }
@@ -3828,6 +3864,76 @@ body.is-theater .fab, body.is-theater .totop { opacity: 0; pointer-events: none;
 .fab.is-open .fab__i--open  { opacity: 0; transform: rotate(90deg) scale(.7); }
 .fab.is-open .fab__i--close { opacity: 1; transform: none; }
 .fab.is-open .fab__toggle { background: var(--gold); color: var(--forest-deep); border-color: var(--gold); }
+
+/* ---------- the call bar (phones) ----------
+   Two actions that never leave the screen on a phone: call the practice, or
+   begin screening. script.js builds it once for every page outside the
+   screening flow (CallBar), so there is one bar and one place to change it.
+   It is there from scrollY 0, which is why the dial and back-to-top ride up
+   above it instead of sharing the corner. Hidden on anything wider than the
+   header's own phone breakpoint (780), where the header carries both actions. */
+.callbar { display: none; }
+@media (max-width: 780px) {
+    :root { --callbar-h: 64px; }
+    .callbar {
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 1150;
+        display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .5rem;
+        padding: .5rem max(.6rem, env(safe-area-inset-left)) calc(.5rem + env(safe-area-inset-bottom)) max(.6rem, env(safe-area-inset-right));
+        background: rgba(16, 27, 19, .93);
+        -webkit-backdrop-filter: blur(18px) saturate(1.3); backdrop-filter: blur(18px) saturate(1.3);
+        border-top: 1px solid var(--rule-gold);
+        box-shadow: 0 -18px 40px -24px rgba(16, 27, 19, .7);
+        transition: transform .45s var(--ease), opacity .3s var(--ease), visibility .45s;
+    }
+    .callbar__act {
+        display: flex; align-items: center; justify-content: center; gap: .55rem;
+        min-height: calc(var(--callbar-h) - 1rem - 1px);
+        padding: 0 .6rem;
+        border: 1px solid var(--rule-light); border-radius: 2px;
+        color: var(--cream);
+        font-family: var(--ui); font-weight: 600; line-height: 1.15;
+        white-space: nowrap;
+        -webkit-tap-highlight-color: transparent;
+        transition: background .3s var(--ease), color .3s var(--ease), border-color .3s var(--ease);
+    }
+    .callbar__act > i { flex: none; font-size: 1.15rem; color: var(--gold-lite); }
+    .callbar__call { display: grid; gap: .12rem; text-align: left; }
+    .callbar__call small {
+        font-size: .54rem; font-weight: 600; letter-spacing: .2em; text-transform: uppercase;
+        color: var(--gold-lite);
+    }
+    .callbar__call b {
+        font-family: var(--data); font-size: .86rem; font-weight: 600; letter-spacing: .02em;
+        font-variant-numeric: tabular-nums;
+    }
+    .callbar__act--go {
+        background: var(--gold); border-color: var(--gold); color: var(--forest-deep);
+        font-size: .66rem; letter-spacing: .16em; text-transform: uppercase;
+    }
+    .callbar__act--go > i { color: inherit; font-size: 1rem; }
+    .callbar__act:active { background: rgba(246, 241, 231, .12); }
+    .callbar__act--go:active { background: var(--gold-lite); border-color: var(--gold-lite); }
+
+    /* the page ends above the bar, never under it */
+    body.has-callbar { padding-bottom: calc(var(--callbar-h) + env(safe-area-inset-bottom)); }
+
+    /* the dial and back-to-top sit on top of the bar, not behind it */
+    body.has-callbar .totop,
+    body.has-callbar .fab { bottom: calc(var(--callbar-h) + env(safe-area-inset-bottom) + .75rem); }
+
+    /* out of the way while the menu, the quiz, the full film or the keyboard has the screen */
+    html.is-locked .callbar,
+    body.is-theater .callbar,
+    body:has(.modal.is-open) .callbar,
+    body:has(input:focus, textarea:focus, select:focus) .callbar {
+        transform: translateY(105%); opacity: 0; visibility: hidden; pointer-events: none;
+    }
+}
+@media (max-width: 359px) {
+    .callbar__act > i { display: none; }
+    .callbar__act--go { letter-spacing: .1em; }
+}
+@media print { .callbar { display: none !important; } }
 
 /* ---------- the modal ---------- */
 .modal {
