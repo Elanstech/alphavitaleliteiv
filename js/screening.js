@@ -54,7 +54,7 @@ const INTAKE_DRIP_FIELD = 'dropdown3';
 
 
 const MENU = {
-    'glutathione':         { name: 'Glutathione IV Injection',  price: '$100', chair: '30 min', tone: '#7FA08C', img: 'glutathione' },
+    'glutathione':         { name: 'Glutathione IV Injection',  price: '$200', chair: '30 min', tone: '#7FA08C', img: 'glutathione' },
     'antioxidant':         { name: 'Antioxidant \u00d73 Reset', price: '$400', chair: '1 h 15', tone: '#4F7D5E', img: 'antioxidant' },
     'immun-o-boost':       { name: 'Immun-O-Boost IV Support',  price: '$550', chair: '2 h 30', tone: '#D9982A', img: 'immuneoboost' },
     'revive':              { name: 'Revive IV Support',         price: '$325', chair: '1 h 15', tone: '#35707F', img: 'revive' },
@@ -617,10 +617,10 @@ const QUESTIONS = [
     q: 'Are you experiencing or being evaluated for a new, unexplained or worsening symptom without completed testing, diagnosis, treatment or follow-up?',
     r: 'Complete the recommended medical evaluation before considering an elective infusion.' },
   { e: false,
-    q: 'In the past six months, have you had a heart attack, acute coronary syndrome, unstable angina, coronary stent, cardiac or major vascular surgery, or hospitalization for heart failure or a serious arrhythmia?',
+    q: 'In the past three months, have you had a heart attack, acute coronary syndrome, unstable angina, coronary stent, cardiac or major vascular surgery, or hospitalization for heart failure or a serious arrhythmia?',
     r: 'Recent heart or vascular events require specialist-directed care. Alpha Vital Elite cannot offer an elective infusion while risk remains.' },
   { e: false,
-    q: 'In the past six months, have you had a stroke or TIA, or do you have an untreated, recently repaired or actively evaluated cerebral aneurysm?',
+    q: 'In the past month, have you had a stroke or TIA, or do you have an untreated, recently repaired or actively evaluated cerebral aneurysm?',
     r: 'These conditions require specialist-directed care. Alpha Vital Elite cannot offer an elective infusion while risk remains.' },
   { e: false,
     q: 'Have you ever had anaphylaxis, needed emergency epinephrine, had a severe insect-sting reaction, been prescribed an epinephrine device, had a severe reaction to an infusion, injection, medication or contrast, or been diagnosed with sulfite sensitivity or sulfite-triggered asthma?',

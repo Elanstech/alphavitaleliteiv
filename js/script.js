@@ -2046,7 +2046,7 @@ class CallBar {
    Never treats, cures, repairs, or guaranteed-outcome language.
 ============================================================================= */
 const DRIPS = [
-    { id:'glutathione',  name:'Glutathione IV Injection',         slug:'/drips/glutathione/',         img:'glutathione',   time:'15 min push · 30 min visit', price:'$100', tag:'Glutathione IV Therapy',
+    { id:'glutathione',  name:'Glutathione IV Injection',         slug:'/drips/glutathione/',         img:'glutathione',   time:'15 min push · 30 min visit', price:'$200', tag:'Glutathione IV Therapy',
       why:'Concentrated antioxidant support as a slow physician-administered push.' },
 
     // one infusion, two categories — the quiz can land on it from either route
