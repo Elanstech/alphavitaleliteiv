@@ -563,7 +563,71 @@ html.dx-on .dx-ing  { opacity: 0; }
     .dx-begin__acts { width: 100%; }
 }
 
+/* ── THE FIRST SCREEN, on phones ──────────────────────────────────────────
+   On a phone the bag used to sit alone above the name, and the price and
+   "Begin screening" arrived two screens later, under the ingredient
+   paragraphs. Here the name leads with the bag beside it, and the price, the
+   time and the button follow directly — all inside the first screen. The
+   paragraphs come after, unchanged.
+
+   .dx-fast (the facts) and .dx-fast__go (the button) exist in the markup of
+   every service page and are simply not shown above 780. The copy column is
+   flattened with display:contents so its children can share one grid with the
+   bag; nothing is duplicated or moved in the DOM. */
+.dx-fast, .dx-fast__go { display: none; }
+
 @media (max-width: 780px) {
+    .dx-hero { padding-top: calc(var(--head-h) + 1.1rem); }
+    .dx-hero__wrap {
+        grid-template-columns: minmax(0, 1fr) auto;
+        column-gap: 1rem; row-gap: 0;
+        justify-items: stretch; align-items: start;
+    }
+    .dx-hero__wrap > div:first-child { display: contents; }
+    .dx-hero__wrap > div:first-child > * { grid-column: 1 / -1; }
+    .dx-hero__wrap > div:first-child > .dx-hero__no   { grid-row: 1; margin-bottom: .7rem; }
+    .dx-hero__wrap > div:first-child > .dx-hero__name { grid-row: 2; margin-bottom: .95rem; }
+    .dx-hero__wrap > div:first-child > .dx-fast       { grid-column: 1; grid-row: 3; }
+
+    /* the bag hangs beside the facts, not above the name */
+    .dx-hero__bag {
+        grid-column: 2; grid-row: 3;
+        order: 0; align-self: center; justify-self: end;
+        width: auto;
+    }
+    .dx-hero__bag img { width: auto; height: clamp(138px, 20svh, 172px); filter: drop-shadow(0 18px 22px rgba(32,52,33,.2)); }
+
+    .dx-fast { display: grid; align-self: center; align-content: center; }
+    .dx-fast > div { padding: .85rem 0; border-top: 1px solid var(--rule); }
+    .dx-fast > div:first-child { border-top-color: var(--forest); }
+    .dx-fast > div:last-child { border-bottom: 1px solid var(--rule); }
+    .dx-fast dt {
+        margin-bottom: .4rem;
+        font-family: var(--dx-mono); font-size: .5rem; letter-spacing: .14em; text-transform: uppercase; color: var(--mist);
+    }
+    .dx-fast dd {
+        font-family: var(--dx-display); font-weight: 500; font-size: 1.5rem; line-height: 1;
+        letter-spacing: -.045em; color: var(--forest); font-variant-numeric: tabular-nums; white-space: nowrap;
+    }
+    .dx-fast dd small {
+        display: block; margin-top: .4rem;
+        font-family: var(--dx-mono); font-size: .5rem; font-weight: 400; letter-spacing: .1em;
+        text-transform: uppercase; color: var(--mist); white-space: normal;
+    }
+
+    .dx-fast__go {
+        display: block;
+        margin: 1rem 0 1.5rem; padding-bottom: 1.4rem;
+        border-bottom: 1px solid var(--rule);
+    }
+    .dx-fast__go .dx-btn { width: 100%; min-height: 56px; }
+    .dx-fast__go p {
+        margin-top: .7rem; text-align: center;
+        font-family: var(--dx-mono); font-size: .55rem; letter-spacing: .12em; text-transform: uppercase; color: var(--mist);
+    }
+
+    /* the same button, already given above */
+    .dx-hero__acts .dx-btn--solid { display: none; }
 }
 
 @media (max-width: 640px) {

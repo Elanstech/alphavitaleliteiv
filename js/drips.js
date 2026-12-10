@@ -21,6 +21,7 @@ const clamp = (n, a, b) => (n < a ? a : n > b ? b : n);
 const RM = matchMedia('(prefers-reduced-motion: reduce)');
 const FINE = matchMedia('(hover: hover) and (pointer: fine)');
 const LOW = (navigator.hardwareConcurrency || 4) <= 4;
+const PHONE = matchMedia('(max-width: 780px)');
 
 /* release every start state — used when GSAP is missing or motion is reduced */
 const release = () => {
@@ -59,11 +60,19 @@ const splitWords = (el) => {
 
 /* ── INTRO ────────────────────────────────────────────────────────────────── */
 const intro = () => {
+    const bag = $('.dx-hero__bag');
+
+    /* Phones: no entrance. The name, the price and "Begin screening" are in the
+       markup and stay exactly as painted — this used to split the H1 into
+       letters and hide it, the copy and the button again until the timeline
+       reached them, which on a phone held the first screen back by up to two
+       seconds. Same breakpoint as the phone layout in drips.css. */
+    if (PHONE.matches) { heroLoops(bag, false); return; }
+
     const chars = splitChars($('#dxName'));
     const tl = gsap.timeline({ defaults: { ease: 'expo.out' }, delay: 0.15 });
 
     const eyebrow = $('.dx-hero__no');
-    const bag = $('.dx-hero__bag');
 
     if (eyebrow) tl.fromTo(eyebrow, { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.7 }, 0);
 
@@ -85,6 +94,11 @@ const intro = () => {
       .fromTo('.dx-vital', { opacity: 0, y: 28, scale: 0.94 },
               { opacity: 1, y: 0, scale: 1, duration: 0.7, stagger: 0.07, ease: 'back.out(1.6)' }, 0.85);
 
+    heroLoops(bag, true);
+};
+
+/* the two hero movements that are not an entrance */
+const heroLoops = (bag, drift) => {
     /* the droplet runs at the pace this infusion actually does */
     const drop = $('.dx-drop');
     if (drop && !LOW) {
@@ -94,8 +108,9 @@ const intro = () => {
             .to(drop, { y: 34, opacity: 0, scale: 0.7, duration: 1.5, ease: 'power2.in' });
     }
 
-    /* the bag drifts as the hero leaves */
-    if (bag) {
+    /* the bag drifts as the hero leaves (not beside the name on a phone, where
+       it would slide over the price) */
+    if (bag && drift) {
         gsap.to(bag, {
             yPercent: -12, ease: 'none',
             scrollTrigger: { trigger: '.dx-hero', start: 'top top', end: 'bottom top', scrub: 0.6 },
