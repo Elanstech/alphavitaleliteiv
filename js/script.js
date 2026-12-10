@@ -1985,6 +1985,55 @@ class Dock {
 
 
 /* =============================================================================
+   THE CALL BAR — phones only (the CSS hides it above 780px)
+   Two actions that stay on screen from the first pixel: call the practice, or
+   begin screening. Built here once so every page shares one bar.
+
+   Where "Begin screening" goes:
+     a single-service page (body[data-drip] is one of the slugs the screening
+       page knows — the same keys as MENU in screening.js)
+                                -> /review-safety/?drip=<slug>, that service preselected
+     the hydrogen page          -> its own request + screening form, #request
+                                   (hydrogen is not part of the IV screening)
+     everything else            -> /begin-screening/, the picker
+
+   Not built inside the screening flow itself (begin-screening, review-safety,
+   review-done), where a second "Begin screening" would only distract.
+   The call link is an ordinary tel: link, so the site-wide call-click listener
+   at the bottom of this file counts it like any other.
+============================================================================= */
+class CallBar {
+    static SCREENED = ['glutathione', 'antioxidant', 'immun-o-boost', 'revive', 'liquixo',
+                       'stress-brain', 'customized', 'b12', 'vitamin-d3'];
+
+    init() {
+        const body = document.body;
+        if (body.matches('.page-review, .page-begin-screening') || $('#callBar')) return;
+
+        const slug = body.dataset.drip || '';
+        let go = '/begin-screening/';
+        if (CallBar.SCREENED.includes(slug)) go = `/review-safety/?drip=${slug}`;
+        else if (slug === 'hydrogen' && $('#request')) go = '#request';
+
+        const bar = document.createElement('nav');
+        bar.className = 'callbar';
+        bar.id = 'callBar';
+        bar.setAttribute('aria-label', 'Call or begin screening');
+        bar.innerHTML = `
+            <a class="callbar__act callbar__act--call" href="tel:+13477148660" aria-label="Call (347) 714-8660">
+                <i class="ph ph-phone" aria-hidden="true"></i>
+                <span class="callbar__call"><small>Call</small><b>(347) 714-8660</b></span>
+            </a>
+            <a class="callbar__act callbar__act--go" href="${go}">
+                <span>Begin screening</span><i class="ph ph-arrow-right" aria-hidden="true"></i>
+            </a>`;
+        body.appendChild(bar);
+        body.classList.add('has-callbar');
+    }
+}
+
+
+/* =============================================================================
    THE QUIZ — modal, four questions, weighted across the ten infusions
    -----------------------------------------------------------------------------
    Menu, names and order per Dr. Aronov's 17 Aug email: nine signature
@@ -2345,6 +2394,7 @@ const modules = {
     physician:  new Physician(),
     research:   new Research(),
     dock:       new Dock(),
+    callBar:    new CallBar(),
     quiz:       new Quiz(),
     social:     new Social(),
     reveal:     new Reveal(),

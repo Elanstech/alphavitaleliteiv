@@ -60,7 +60,9 @@
        menu and the patient for ~18s. */
     var seen = false;
     try { seen = sessionStorage.getItem('ave-cine') === '1'; sessionStorage.setItem('ave-cine', '1'); } catch (e) {}
-    if (!seen) document.documentElement.classList.add('has-cine');
+    /* Phones go straight to the form: no title card in front of the first
+       field (it held the page for about six seconds). */
+    if (!seen && !matchMedia('(max-width: 780px)').matches) document.documentElement.classList.add('has-cine');
   }
 </script>
 <meta property="og:type" content="website">
@@ -279,6 +281,8 @@
       <div class="bs-stage" id="bsStage">
         <div class="bs-stage__head">
           <p class="bs-eyebrow" id="bsEyebrow">Step one of two</p>
+          <!-- phones only: the header number is hidden there and this page has no call bar -->
+          <a class="bs-stage__call" href="tel:+13477148660" aria-label="Call the practice, (347) 714-8660"><i class="ph ph-phone" aria-hidden="true"></i><span>(347)&nbsp;714-8660</span></a>
           <h1 class="bs-h1" id="bsTitle"><span class="l"><span>Your</span></span><span class="l"><span><em>information.</em></span></span></h1>
           <p class="bs-lede" id="bsLede">Your name, contact information, and the infusion you would like to discuss, followed by a brief safety screening.</p>
         </div>
@@ -356,6 +360,13 @@
                     whether you finish the questions or stop partway. Nothing is charged at any point.</dd>
                 </div>
               </dl>
+
+              <!-- phones only: the fields and this button come first there, so the one
+                   thing that must be read before continuing is said next to the button.
+                   Same wording as "Sent to the practice" below. -->
+              <p class="sq__brief">Brief yes-or-no questions follow. Your details and your answers are
+                <b>sent to Dr.&nbsp;Aronov either way</b>, whether you finish the questions or stop
+                partway. Nothing is charged at any point.</p>
 
               <button class="btn btn--forest btn--lg" id="sqBegin" type="button" data-magnetic><span>Continue to safety questions</span><i class="ph ph-arrow-right"></i></button>
             </section>

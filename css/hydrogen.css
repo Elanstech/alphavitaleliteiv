@@ -22,6 +22,23 @@
 @media (max-width: 900px) {
     .h2-unit { width: clamp(240px, 78vw, 380px); }
 }
+/* phones: the unit is wide, so it stays above the name (it cannot sit beside
+   it the way a bag does) and gives up height so the price and the button stay
+   inside the first screen */
+@media (max-width: 780px) {
+    .dx-hero__wrap > .h2-unit { grid-column: 1 / -1; grid-row: auto; order: -1; justify-self: center; align-self: auto; width: clamp(180px, 50vw, 260px); margin-bottom: .6rem; }
+    .dx-hero__wrap > .h2-unit img { width: 100%; height: auto; }
+    .dx-hero__wrap > div:first-child > .dx-hero__no,
+    .dx-hero__wrap > div:first-child > .h2-hero__name,
+    .dx-hero__wrap > div:first-child > .dx-fast { grid-column: 1 / -1; grid-row: auto; }
+    /* three facts in one row under the name, the way the vitals read */
+    .dx-fast { display: flex; flex-wrap: wrap; gap: .9rem 1.1rem; margin-top: .2rem; padding-top: 1rem; border-top: 1px solid var(--forest); }
+    .dx-fast > div,
+    .dx-fast > div:first-child,
+    .dx-fast > div:last-child { padding: 0; border: 0; }
+    .dx-fast > div + div { padding-left: 1.1rem; border-left: 1px solid var(--rule); }
+    .h2-hero__name { font-size: clamp(2rem, 9.4vw, 2.6rem); max-width: none; }
+}
 
 
 /* ── WHERE IT MAY HELP · consistency ─────────────────────────────────────── */

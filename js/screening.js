@@ -346,7 +346,11 @@ const choose = () => {
 
     [eye, lede, count, unsure, ...lines].forEach((el) => { if (el) el.dataset.done = '1'; });
 
-    if (!cells.length || typeof window.gsap === 'undefined' || RM.matches) {
+    /* Phones take the same path as reduced motion, as the review pages do in
+       rise(): the headline and the cards are simply there, never restaged. */
+    const PHONE = matchMedia('(max-width: 780px)').matches;
+
+    if (!cells.length || typeof window.gsap === 'undefined' || RM.matches || PHONE) {
         [eye, lede, count, unsure].forEach((el) => { if (el) { el.style.opacity = 1; el.style.transform = 'none'; } });
         lines.forEach((el) => { el.style.transform = 'none'; });
         return null;
@@ -400,7 +404,12 @@ const rise = () => {
     const fill = () => { if (path) path.style.setProperty('--fill', side.dataset.fill || '0'); };
     const drawFrame = () => { if (frame) frame.style.setProperty('--draw', '1'); };
 
-    if (typeof window.gsap === 'undefined' || RM.matches) {
+    /* Phones take the same path as reduced motion: the form is simply there.
+       The staged entrance put the frame last, about two seconds in, and on a
+       phone the frame is the whole point of the page. */
+    const PHONE = matchMedia('(max-width: 780px)').matches;
+
+    if (typeof window.gsap === 'undefined' || RM.matches || PHONE) {
         [eye, lede, frame, note, side].forEach((el) => { if (el) { el.style.opacity = 1; el.style.transform = 'none'; } });
         lines.forEach((el) => { el.style.transform = 'none'; });
         fill(); drawFrame();
@@ -1038,6 +1047,14 @@ const screener = () => {
         setStep(2);
         step = 0; ANSWERS.length = 0;
         ask();
+
+        /* Phones: step one is taller than a question, so bring the top of the
+           card back into view. Without this the first Yes / No can sit off
+           screen in browsers that do not anchor the scroll position.
+           Presentation only; nothing about the questions changes. */
+        if (matchMedia('(max-width: 780px)').matches) {
+            try { $('#bsStage')?.scrollIntoView({ behavior: RM.matches ? 'auto' : 'smooth', block: 'start' }); } catch (e) {}
+        }
     });
 
     const next = () => {

@@ -53,6 +53,16 @@ html.ct-on [data-ct="pop"]  { transform: translate3d(0, 20px, 0) scale(.96); }
 html.ct-on [data-ct-split]  { opacity: 0; }
 html.ct-on .ct-line > span  { transform: translate3d(0, 105%, 0); }
 
+/* phones: the top of the contact page is not held back. The headline and the
+   lede are present from the first paint; everything further down still reveals
+   on scroll. (.ct-top is the contact page's own masthead, so the screening
+   pages that share this sheet are not affected.) */
+@media (max-width: 780px) {
+    html.ct-on .ct-top [data-ct],
+    html.ct-on .ct-top [data-ct-split] { opacity: 1; transform: none; }
+    html.ct-on .ct-top .ct-line > span { transform: none; }
+}
+
 .ct-line { display: block; overflow: hidden; }
 .ct-line > span { display: block; will-change: transform; }
 

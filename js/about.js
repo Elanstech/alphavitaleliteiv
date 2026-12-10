@@ -138,6 +138,19 @@ const Intro = {
         const hero = $('.ab-hero');
         if (!hero) return;
 
+        /* Phones: no entrance. The stylesheet already shows the hero at 780
+           and under from the first paint; this only keeps it that way (no
+           split, no rise) and lets the ledger count. */
+        if (window.matchMedia('(max-width: 780px)').matches) {
+            $$('[data-ab], [data-ab-split]', hero).forEach((el) => {
+                el.style.opacity = '1';
+                el.style.transform = 'none';
+                el.style.clipPath = 'none';
+            });
+            Counters.run();
+            return null;
+        }
+
         const title  = $('.ab-hero__title', hero);
         const chars  = splitChars(title);
         if (title) gsap.set(title, { opacity: 1 });
