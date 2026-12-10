@@ -858,6 +858,41 @@ html.has-cine body { overflow: hidden; height: 100vh; }
     .sq__ico { width: 2.1rem; height: 2.1rem; font-size: 1rem; }
 }
 
+/* ── PHONES · step one leads with the fields ─────────────────────────────────
+   On a phone the green panel, the headline, the lede and three paragraphs of
+   terms all sat above or between the patient and the four fields: first field
+   near y=1000, the button past y=2000. Here the order is the form, the button,
+   then the reading. Nothing is removed — the panel and the terms follow below,
+   and the one disclosure that matters before continuing (.sq__brief) sits next
+   to the button. Order is changed with flex `order` only, so the DOM, the tab
+   order of the fields and screening.js are untouched.
+
+   :has(#sqIntro.is-on) scopes the reordering to step one. Once the questions
+   start, the page is exactly as it was. */
+.sq__brief { display: none; }
+
+@media (max-width: 780px) {
+    .page-review .bs-room { padding-top: calc(var(--head-h) + 1rem); }
+    .bs-room__grid:has(#sqIntro.is-on) .bs-stage { order: 1; gap: 1.1rem; }
+    .bs-room__grid:has(#sqIntro.is-on) .bs-side  { order: 2; }
+
+    .bs-stage:has(#sqIntro.is-on) #bsLede { display: none; }
+    .bs-stage:has(#sqIntro.is-on) .bs-stage__head .bs-h1 { font-size: clamp(1.7rem, 7.6vw, 2.1rem); }
+    .bs-stage:has(#sqIntro.is-on) .bs-stage__head .bs-h1 .l { display: inline-block; vertical-align: bottom; }
+    .bs-stage:has(#sqIntro.is-on) .bs-stage__head .bs-h1 .l + .l { margin-left: .28em; }
+
+    #sqIntro.is-on { display: flex; flex-direction: column; }
+    #sqIntro > .sq__form  { order: 1; margin-bottom: 1.2rem; }
+    #sqIntro > .sq__brief { order: 2; display: block; margin: 0 0 1rem; font-size: .84rem; line-height: 1.6; color: var(--ink-soft); }
+    #sqIntro > .sq__brief b { color: var(--forest); font-weight: 600; }
+    #sqIntro > #sqBegin   { order: 3; width: 100%; }
+    #sqIntro > .bs-lede   { order: 4; margin: 2rem 0 1.4rem !important; padding-top: 1.6rem; border-top: 1px solid var(--rule); font-size: .96rem; }
+    #sqIntro > .sq__terms { order: 5; margin-bottom: 0; }
+
+    /* first and last name share a row; a phone is wide enough for two names */
+    #sqIntro .sq__row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .8rem; }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .sq__t, .sq__b, .sq__back i, .sq-call { transition: none; }
     .sq__q.is-new, .sq-halt:not([hidden]), .sq-halt:not([hidden]) .sq-halt__in > * { animation: none; }

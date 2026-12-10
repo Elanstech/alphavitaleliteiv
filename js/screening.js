@@ -400,7 +400,12 @@ const rise = () => {
     const fill = () => { if (path) path.style.setProperty('--fill', side.dataset.fill || '0'); };
     const drawFrame = () => { if (frame) frame.style.setProperty('--draw', '1'); };
 
-    if (typeof window.gsap === 'undefined' || RM.matches) {
+    /* Phones take the same path as reduced motion: the form is simply there.
+       The staged entrance put the frame last, about two seconds in, and on a
+       phone the frame is the whole point of the page. */
+    const PHONE = matchMedia('(max-width: 780px)').matches;
+
+    if (typeof window.gsap === 'undefined' || RM.matches || PHONE) {
         [eye, lede, frame, note, side].forEach((el) => { if (el) { el.style.opacity = 1; el.style.transform = 'none'; } });
         lines.forEach((el) => { el.style.transform = 'none'; });
         fill(); drawFrame();
