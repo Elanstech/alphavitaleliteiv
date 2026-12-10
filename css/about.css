@@ -74,6 +74,14 @@ html.ab-on .ab-line > span           { transform: translate3d(0, 105%, 0); }
    moment it has cut the element into chars or lines. */
 html.ab-on [data-ab-split]           { opacity: 0; }
 
+/* phones: the hero is not held back. Name, credentials, buttons and portrait
+   are there from the first paint (about.js skips the intro at the same width);
+   everything below the hero still reveals on scroll. */
+@media (max-width: 780px) {
+    html.ab-on .ab-hero [data-ab],
+    html.ab-on .ab-hero [data-ab-split] { opacity: 1; transform: none; clip-path: none; }
+}
+
 .ab-done { will-change: auto; }
 
 /* split-text scaffolding */

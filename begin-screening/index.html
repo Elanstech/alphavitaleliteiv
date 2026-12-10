@@ -49,7 +49,10 @@
        menu and the patient for ~18s. */
     var seen = false;
     try { seen = sessionStorage.getItem('ave-cine') === '1'; sessionStorage.setItem('ave-cine', '1'); } catch (e) {}
-    if (!seen) document.documentElement.classList.add('has-cine');
+    /* Phones skip the title card: it would hold the service cards back for
+       about six seconds, and most phone visitors arrive here from "Begin
+       screening" on an ad page. Desktop still plays it once per visit. */
+    if (!seen && !matchMedia('(max-width: 780px)').matches) document.documentElement.classList.add('has-cine');
   }
 </script>
 <meta property="og:type" content="website">

@@ -867,30 +867,63 @@ html.has-cine body { overflow: hidden; height: 100vh; }
    to the button. Order is changed with flex `order` only, so the DOM, the tab
    order of the fields and screening.js are untouched.
 
-   :has(#sqIntro.is-on) scopes the reordering to step one. Once the questions
-   start, the page is exactly as it was. */
+   The field order inside the card is scoped to step one with
+   :has(#sqIntro.is-on); the page order (card first, green panel after) holds
+   for every step, see below. */
 .sq__brief { display: none; }
+.bs-stage__call { display: none; }
 
 @media (max-width: 780px) {
     .page-review .bs-room { padding-top: calc(var(--head-h) + 1rem); }
-    .bs-room__grid:has(#sqIntro.is-on) .bs-stage { order: 1; gap: 1.1rem; }
-    .bs-room__grid:has(#sqIntro.is-on) .bs-side  { order: 2; }
 
-    .bs-stage:has(#sqIntro.is-on) #bsLede { display: none; }
-    .bs-stage:has(#sqIntro.is-on) .bs-stage__head .bs-h1 { font-size: clamp(1.7rem, 7.6vw, 2.1rem); }
-    .bs-stage:has(#sqIntro.is-on) .bs-stage__head .bs-h1 .l { display: inline-block; vertical-align: bottom; }
-    .bs-stage:has(#sqIntro.is-on) .bs-stage__head .bs-h1 .l + .l { margin-left: .28em; }
+    /* The form-first order and the compact headline hold for the whole page
+       that carries the screener (step one, the questions, the result), not
+       only step one. If they switched back when the questions start, the
+       green panel and a full-size headline would drop in above the card and
+       push the first Yes / No off the screen. */
+    .bs-room__grid:has(#sqIntro) .bs-stage { order: 1; gap: 1.1rem; scroll-margin-top: calc(var(--head-h) + 1rem); }
+    .bs-room__grid:has(#sqIntro) .bs-side  { order: 2; }
 
+    .bs-stage:has(#sqIntro) #bsLede { display: none; }
+    .bs-stage:has(#sqIntro) .bs-stage__head .bs-h1 { font-size: clamp(1.7rem, 7.6vw, 2.1rem); margin-top: .55rem; }
+    .bs-stage:has(#sqIntro) .bs-stage__head .bs-h1 .l { display: inline-block; vertical-align: bottom; }
+    .bs-stage:has(#sqIntro) .bs-stage__head .bs-h1 .l + .l { margin-left: .28em; }
+
+    /* a way to call, level with the step label: the header number is hidden
+       at this width and this page has no call bar */
+    .bs-stage:has(#sqIntro) .bs-stage__head { grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: .75rem; }
+    .bs-stage:has(#sqIntro) .bs-stage__head > .bs-h1,
+    .bs-stage:has(#sqIntro) .bs-stage__head > .bs-lede { grid-column: 1 / -1; }
+    .bs-stage__call {
+        display: inline-flex; align-items: center; gap: .45rem;
+        min-height: 40px; padding: 0 .9rem;
+        border: 1px solid var(--rule-gold); border-radius: 999px;
+        background: rgba(255, 255, 255, .6);
+        font-family: var(--data); font-size: .74rem; font-weight: 600; letter-spacing: .04em;
+        font-variant-numeric: tabular-nums; white-space: nowrap;
+        color: var(--forest); text-decoration: none;
+    }
+    .bs-stage__call i { font-size: .95rem; color: var(--gold-deep); }
+    .bs-stage__call:active { background: var(--parchment); }
+
+    /* step one, a little tighter, so the button is closer to the first screen */
+    .sq:has(#sqIntro.is-on) .sq__bar { padding-block: .72rem; }
+    .sq__in:has(#sqIntro.is-on) { padding-top: 1.15rem; }
     #sqIntro.is-on { display: flex; flex-direction: column; }
-    #sqIntro > .sq__form  { order: 1; margin-bottom: 1.2rem; }
-    #sqIntro > .sq__brief { order: 2; display: block; margin: 0 0 1rem; font-size: .84rem; line-height: 1.6; color: var(--ink-soft); }
+    #sqIntro > .sq__form  { order: 1; gap: .8rem; margin-bottom: 1rem; }
+    #sqIntro .sq__f { gap: .34rem; }
+    #sqIntro .sq__f input, #sqIntro .sq__f select { min-height: 50px; padding-block: .7rem; }
+    #sqIntro > .sq__brief { order: 2; display: block; margin: 0 0 .9rem; font-size: .84rem; line-height: 1.55; color: var(--ink-soft); }
     #sqIntro > .sq__brief b { color: var(--forest); font-weight: 600; }
-    #sqIntro > #sqBegin   { order: 3; width: 100%; }
+    #sqIntro > #sqBegin   { order: 3; width: 100%; padding: 1.15rem 1rem; letter-spacing: .12em; gap: .6rem; }
     #sqIntro > .bs-lede   { order: 4; margin: 2rem 0 1.4rem !important; padding-top: 1.6rem; border-top: 1px solid var(--rule); font-size: .96rem; }
     #sqIntro > .sq__terms { order: 5; margin-bottom: 0; }
 
     /* first and last name share a row; a phone is wide enough for two names */
     #sqIntro .sq__row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .8rem; }
+}
+@media (max-width: 360px) {
+    .bs-stage:has(#sqIntro) .bs-eyebrow::before { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
