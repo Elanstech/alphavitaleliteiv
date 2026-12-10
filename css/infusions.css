@@ -66,6 +66,13 @@ html.ivx-on body.page-infusions.is-ready [data-rise] {
 html.ivx-on [data-rise]  { opacity: 0; transform: translate3d(0, 30px, 0); }
 html.ivx-on [data-split] { opacity: 0; }
 html.ivx-on .ivx-ch      { opacity: 0; }
+/* phones: the hero is not held back. Headline, lede and buttons are present
+   from the first paint (infusions.js skips its entrance at the same width) */
+@media (max-width: 780px) {
+    html.ivx-on body.page-infusions .ivx-hero [data-rise],
+    html.ivx-on body.page-infusions.is-ready .ivx-hero [data-rise] { opacity: 1; transform: none; }
+    html.ivx-on .ivx-hero [data-split] { opacity: 1; }
+}
 .ivx-word { display: inline-block; }
 /* No standing will-change here. It used to promote all 48 letters to their own
    compositor layers for the life of the page, not just for the ~1s they move.

@@ -164,6 +164,20 @@ class Hero {
         // hero, no GSAP or reduced motion leaves it waiting forever
         if (!this.el) { heroSettled(); return; }
         if (!LIVE()) { release(); heroSettled(); return; }
+
+        /* Phones: the headline, the lede and the buttons are simply there (the
+           stylesheet already shows them at 780 and under, before this file
+           even loads). No split, no rise: a paid visit should not open on an
+           empty hero. Everything below the hero keeps its scroll reveals. */
+        if (window.matchMedia('(max-width: 780px)').matches) {
+            $$('[data-rise], [data-split]', this.el).forEach((el) => {
+                el.style.opacity = '1';
+                el.style.transform = 'none';
+            });
+            heroSettled();
+            return;
+        }
+
         FONTS_READY.then(() => this.play());
     }
 
