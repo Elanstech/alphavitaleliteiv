@@ -898,6 +898,7 @@ body.is-ready .hero__shade { opacity: 1; transition-delay: 1s; }
 .hero__folio-mid { color: var(--gold-lite); }
 
 .hero__stage { position: relative; }
+.hero__first { display: contents; }   /* a real box on phones only, see "phones" below */
 
 .hero__kicker {
     display: flex; align-items: center; gap: 1rem;
@@ -1310,9 +1311,24 @@ body.is-theater .fab, body.is-theater .totop { opacity: 0; pointer-events: none;
     .hero__shade,
     body.is-ready .hero__shade { opacity: 1; transition: none; }
 
-    /* the copy starts a little higher so the button, the callback note and
-       the prices all clear the call bar on the first screen */
-    .hero__grid { padding-top: clamp(7.5rem, 29svh, 20rem); }
+    /* The first-screen copy (eyebrow to prices) is hung from the top edge of
+       the call bar instead of pushed down by a share of the screen, so the
+       prices clear the bar at any height: 812 tall, or 635 with the browser's
+       toolbars showing. --hero-after is what follows the prices inside the
+       same box (the "View infusions" button on narrow phones). */
+    .hero { --hero-after: 0px; }
+    .hero__grid { padding-top: 0; }
+    .hero__first {
+        display: flex; flex-direction: column; justify-content: flex-end;
+        min-height: calc(100svh - var(--head-h) - 1.25rem - var(--callbar-h, 64px)
+                         - env(safe-area-inset-bottom) - .25rem + var(--hero-after));
+    }
+    /* two lines, not three: the headline then starts below Dr. Aronov's face
+       in the film, where it sat before the prices were added */
+    .hero__title { font-size: clamp(1.6rem, 8.5vw, 3.1rem); max-width: none; }
+    .hero__title .word { display: block; white-space: nowrap; }
+    .hero__kicker { text-shadow: 0 1px 10px rgba(5, 9, 6, .75), 0 0 2px rgba(5, 9, 6, .5); }
+    .hero__for { margin-bottom: .8rem; }
 
     .hero__prices {
         display: block; flex: 0 0 100%; order: 2;
@@ -1321,6 +1337,11 @@ body.is-theater .fab, body.is-theater .totop { opacity: 0; pointer-events: none;
         color: rgba(246, 241, 231, .9);
     }
     .hero__prices b { font-family: var(--data); font-weight: 600; color: var(--gold-lite); font-variant-numeric: tabular-nums; }
+}
+@media (max-width: 640px) {
+    /* "View infusions" drops under the prices here: one 50px button and the row gap */
+    .hero { --hero-after: calc(50px + .6rem); }
+    .hero__actions .btn--line { height: 50px; min-height: 0; padding-block: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
