@@ -177,7 +177,7 @@
           <p class="head__panel-eyebrow head__panel-eyebrow--next">Inhalation &middot; Screening required</p>
           <div class="head__panel-grid head__panel-grid--one">
             <a class="hd-item" href="../hydrogen-inhalation/" style="--tone:#5E8FB3">
-              <i>H&#8322;</i><span>Hydrogen Inhalation</span><b>From $100</b>
+              <i>H&#8322;</i><span>Hydrogen Inhalation</span><b>From $200</b>
             </a>
           </div>
           <a class="head__panel-foot" href="../infusions/">
@@ -295,11 +295,15 @@
 
             <div class="sq__head" id="sqHead" hidden>
               <div class="sq__rail" id="sqRail" aria-hidden="true"></div>
-              <p class="sq__count"><span>Question <b id="sqNow">1</b> of 24</span><span>Yes or no</span></p>
+              <p class="sq__count"><span>Question <b id="sqNow">1</b> of 14</span><span>Yes or no</span></p>
             </div>
 
 
             <section class="sq__pane is-on" id="sqIntro">
+              <p class="sq__emerg"><i class="ph-fill ph-warning" aria-hidden="true"></i><span><b>Emergency notice:</b>
+                If you are currently experiencing any emergency symptoms, contact emergency services or go to
+                the nearest emergency room immediately. Do not wait to complete this form.</span></p>
+
               <p class="bs-lede" style="margin:0 0 1.7rem">Alpha Vital Elite provides elective outpatient
                 IV infusions, not emergency care. After your information we will ask brief yes-or-no
                 questions about your current health and recent medical events, and Dr.&nbsp;Aronov
@@ -348,44 +352,49 @@
                   <dd>Brief yes-or-no questions about your current health and recent medical events, one at a time. There is no <b>unsure</b> option &mdash; if you are unsure, answer yes.</dd>
                 </div>
                 <div class="sq__term">
-                  <dt><i class="ph ph-hand-palm sq__ico" aria-hidden="true"></i>A yes ends it</dt>
-                  <dd>A <b>yes</b> ends the screening. You will see why, and no appointment is
-                    scheduled. It is not a judgement about you &mdash; it means an elective infusion is
-                    not appropriate today. One question, about a recent stomach bug, works differently
-                    and says so on screen.</dd>
+                  <dt><i class="ph ph-stethoscope sq__ico" aria-hidden="true"></i>If you answer yes</dt>
+                  <dd>Many <b>yes</b> answers do not rule you out. They are reviewed by our physician
+                    before your IV infusion can be scheduled, and you will see that on screen. A yes to an
+                    emergency symptom, a severe infection, pregnancy or breastfeeding ends the screening,
+                    and you will see why.</dd>
                 </div>
                 <div class="sq__term">
                   <dt><i class="ph ph-paper-plane-tilt sq__ico" aria-hidden="true"></i>Sent to the practice</dt>
-                  <dd>Your details and your answers are <b>sent to Dr.&nbsp;Aronov either way</b>,
-                    whether you finish the questions or stop partway. Nothing is charged at any point.</dd>
+                  <dd>Your contact details are <b>sent to Dr.&nbsp;Aronov when you continue</b>, and your
+                    answers when the screening is finished or ends. If you report an emergency symptom in
+                    questions 1 to 5A, your answers are not submitted. Nothing is charged at any point.</dd>
                 </div>
               </dl>
 
               <!-- phones only: the fields and this button come first there, so the one
                    thing that must be read before continuing is said next to the button.
-                   Same wording as "Sent to the practice" below. -->
-              <p class="sq__brief">Brief yes-or-no questions follow. Your details and your answers are
-                <b>sent to Dr.&nbsp;Aronov either way</b>, whether you finish the questions or stop
-                partway. Nothing is charged at any point.</p>
+                   Same meaning as "Sent to the practice" below. -->
+              <p class="sq__brief">Brief yes-or-no questions follow. Your contact details are <b>sent to
+                Dr.&nbsp;Aronov when you continue</b>, and your answers when the screening is finished or
+                ends. Nothing is charged at any point.</p>
 
               <button class="btn btn--forest btn--lg" id="sqBegin" type="button" data-magnetic><span>Continue to safety questions</span><i class="ph ph-arrow-right"></i></button>
             </section>
 
 
             <section class="sq__pane" id="sqQuestion">
-              <h2 class="sq__q" id="sqQ" tabindex="-1"></h2>
-              <ul class="sq__list" id="sqList" hidden></ul>
-              <p class="sq__hint" id="sqHint" hidden></p>
+              <div class="sq__body">
+                <p class="sq__sec" id="sqSec"></p>
+                <p class="sq__topic" id="sqTopic"></p>
+                <h2 class="sq__q" id="sqQ" tabindex="-1" aria-describedby="sqTopic sqList"></h2>
+                <ul class="sq__list" id="sqList" hidden></ul>
+                <p class="sq__hint" id="sqHint" hidden></p>
+              </div>
               <div class="sq__ans" id="sqAns">
                 <button class="sq__b" type="button" data-answer="yes">Yes</button>
                 <button class="sq__b" type="button" data-answer="no">No</button>
               </div>
               <div class="sq__note" id="sqNote" role="status" hidden>
                 <p class="sq__note-flag"><i class="ph ph-stethoscope" aria-hidden="true"></i> Physician review</p>
-                <p id="sqNoteText"></p>
+                <div id="sqNoteText"></div>
                 <button class="btn btn--forest" id="sqNoteGo" type="button"><span>Continue to the next question</span><i class="ph ph-arrow-right"></i></button>
               </div>
-              <button class="sq__back" id="sqBack" type="button" hidden><i class="ph ph-arrow-left"></i> Previous question</button>
+              <button class="sq__back" id="sqBack" type="button" hidden><i class="ph ph-arrow-left"></i> <span id="sqBackText">Previous question</span></button>
             </section>
 
 
@@ -395,7 +404,6 @@
                 <span class="sq-stop__word">Screening ended</span>
               </div>
               <h2 class="sq-stop__reason" id="sqStopReason" tabindex="-1"></h2>
-              <div class="sq-stop__more" id="sqStopMore" role="alert" hidden></div>
               <p class="sq-stop__body">Based on your answers, <b>Alpha Vital Elite cannot provide an
                 elective infusion at this time</b>, and no appointment has been scheduled. Your answers
                 have been sent to Dr.&nbsp;Aronov, who may follow up. If you think you answered by
@@ -411,8 +419,8 @@
 
             <section class="sq__pane" id="sqPass">
               <span class="bs-done__seal sq__seal" aria-hidden="true"><i class="ph-fill ph-check"></i></span>
-              <h2 class="sq__pass-title">Nothing here rules out <em>an infusion.</em></h2>
-              <p class="sq__pass-sub">Passing this screening does not mean you are approved. Final
+              <h2 class="sq__pass-title" id="sqPassTitle">Nothing here rules out <em>an infusion.</em></h2>
+              <p class="sq__pass-sub" id="sqPassSub">Passing this screening does not mean you are approved. Final
                 eligibility requires physician review of your history, medications, allergies,
                 laboratory information and requested infusion.</p>
 

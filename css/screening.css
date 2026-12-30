@@ -495,7 +495,7 @@ html.has-cine body { overflow: hidden; height: 100vh; }
 
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   4 · THE SCREENING — twenty-four questions, four states
+   4 · THE SCREENING — fourteen questions, four states
    ───────────────────────────────────────────────────────────────────────────
    Lives inside the same white card as the form frame above (.sq extends
    .bs-frame), so the screening reads as the room's one task rather than as a
@@ -549,7 +549,7 @@ html.has-cine body { overflow: hidden; height: 100vh; }
 
 
 /* ── THE RAIL ────────────────────────────────────────────────────────────────
-   Twenty-four ticks, one per question. A percentage bar would say "partway
+   One tick per question. A percentage bar would say "partway
    through"; this says how many questions exist and exactly which one you are
    on, which is the thing somebody actually wants to know at question seven.
    The current tick is the only tall one — the eye finds position without
@@ -604,19 +604,30 @@ html.has-cine body { overflow: hidden; height: 100vh; }
 .sq__q {
     margin: 0 0 2.2rem; font-family: var(--display); font-weight: 400;
     font-size: clamp(1.32rem, 2.5vw, 1.95rem); line-height: 1.36; letter-spacing: -.016em;
-    color: var(--forest); max-width: 32ch;
-
-    /* Hold the tallest question's height so Yes and No never move between
-       screens. The questions run from eight words to forty-five; without this
-       the buttons jump half a screen on every tap, which is ugly on a laptop
-       and a mis-tap risk on a phone — the worst place to have one. */
-    min-height: 4.1em;
+    color: var(--forest); max-width: 36ch;
 }
 .sq__q:focus { outline: none; }
 
-/* 13A — the one question with a checklist, a how-to-answer hint, and a note
-   that shows on a yes instead of ending the screening. */
-.sq__q:has(+ .sq__list:not([hidden])) { min-height: 0; margin-bottom: 1.1rem; }
+/* Section, title, question, list and hint. The block holds a height so Yes and
+   No move as little as possible from one question to the next. */
+.sq__head { scroll-margin-top: calc(var(--head-h) + 1rem); }
+.sq__body { min-height: 25rem; }
+.sq__sec {
+    margin: 0 0 .5rem; font-family: var(--data); font-size: .62rem; font-weight: 600;
+    line-height: 1.6; letter-spacing: .14em; text-transform: uppercase; color: var(--gold-deep);
+}
+.sq__topic { margin: 0 0 .7rem; font-family: var(--ui); font-size: 1rem; font-weight: 600; line-height: 1.4; color: var(--forest-mid); }
+.sq__q:has(+ .sq__list:not([hidden])) { margin-bottom: 1.1rem; }
+.sq__list b { color: var(--forest); font-weight: 600; }
+.sq__emerg {
+    display: flex; gap: .7rem; align-items: flex-start; margin: 0 0 1.5rem; padding: .9rem 1.05rem;
+    border-left: 3px solid var(--halt); background: rgba(179, 38, 30, .06);
+    font-size: .9rem; line-height: 1.55; color: var(--ink);
+}
+.sq__emerg i { flex: none; margin-top: .15rem; font-size: 1.05rem; color: var(--halt); }
+.sq__emerg b { color: var(--halt-deep); font-weight: 600; }
+/* room for the y and g in "Safety screening.", which the line mask was cutting */
+#bsTitle .l { padding: .1em 0 .16em .04em; margin: -.1em 0 -.16em -.04em; }
 .sq__list {
     margin: 0 0 1.4rem; padding: 0; list-style: none;
     display: grid; gap: .55rem; max-width: 60ch;
@@ -647,25 +658,11 @@ html.has-cine body { overflow: hidden; height: 100vh; }
     letter-spacing: .14em; text-transform: uppercase; color: var(--gold-deep) !important;
     margin-bottom: .6rem !important;
 }
-.sq-stop__more {
-    margin: -.4rem 0 1.6rem; padding: 1.1rem 1.25rem; max-width: 62ch;
-    border-left: 3px solid #8B1E14; border-radius: 0 10px 10px 0;
-    background: rgba(139, 30, 20, .06);
-}
-.sq-stop__more p { margin: 0 0 .7rem; font-size: .92rem; line-height: 1.6; color: var(--ink); }
-.sq-stop__more p:last-child { margin-bottom: 0; }
-.sq-stop__more-title {
-    font-family: var(--data); font-size: .66rem !important; font-weight: 600;
-    letter-spacing: .14em; text-transform: uppercase; color: #8B1E14 !important;
-}
-.sq-stop__more-act { font-weight: 600; color: #6E120C !important; }
-.sq-stop__more-foot { font-size: .86rem !important; color: var(--ink-soft) !important; font-style: italic; }
-
 /* Several panes set display:grid/flex, which beats the [hidden] attribute.
-   Without this, Yes/No stayed on screen under the 13A physician-review note. */
+   Without this, Yes/No stayed on screen under the physician-review note. */
 #screeningForm [hidden] { display: none !important; }
 
-/* Twenty-four GSAP tweens for a text swap is overhead for no gain. This is a
+/* A GSAP tween per question for a text swap is overhead for no gain. This is a
    single compositor-only keyframe, retriggered by class, and it is roughly
    half the duration the tween was — the screen should feel answered, not
    animated. */
@@ -788,7 +785,7 @@ html.has-cine body { overflow: hidden; height: 100vh; }
 .sq-call b { display: block; font-family: var(--data); font-size: 1.5rem; font-weight: 700; line-height: 1.1; letter-spacing: .01em; }
 .sq-call small { display: block; margin-top: .22rem; font-family: var(--data); font-size: .58rem; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: rgba(74,11,7,.62); }
 
-/* A mis-tap on a 24-question form is far more likely than a fabricated
+/* A mis-tap on a long form is far more likely than a fabricated
    symptom, so the way back has to be findable. These were 10px and tracked
    out — legible to me on a laptop, invisible to the person this screen is
    actually for. Now bordered, thumb-height, and sentence case. */
@@ -850,7 +847,10 @@ html.has-cine body { overflow: hidden; height: 100vh; }
 @media (max-width: 720px) {
     .sq__in { padding: 1.35rem 1.15rem 1.6rem; }
     .sq__rail { gap: 2px; }
-    .sq__q { font-size: clamp(1.22rem, 5.2vw, 1.6rem); max-width: none; min-height: 5.6em; }
+    .sq__q { font-size: clamp(1.22rem, 5.2vw, 1.6rem); max-width: none; margin-bottom: 1.4rem; }
+    .sq__body { min-height: 24rem; }
+    .sq__emerg { margin-bottom: 1.1rem; padding: .7rem .85rem; font-size: .82rem; line-height: 1.5; }
+    .sq__emerg i { display: none; }
     .sq__ans { max-width: none; }
     .sq__b { min-height: 76px; font-size: 1.18rem; }
     .sq__row { grid-template-columns: 1fr; }
@@ -887,7 +887,7 @@ html.has-cine body { overflow: hidden; height: 100vh; }
     .bs-stage:has(#sqIntro) #bsLede { display: none; }
     .bs-stage:has(#sqIntro) .bs-stage__head .bs-h1 { font-size: clamp(1.7rem, 7.6vw, 2.1rem); margin-top: .55rem; }
     .bs-stage:has(#sqIntro) .bs-stage__head .bs-h1 .l { display: inline-block; vertical-align: bottom; }
-    .bs-stage:has(#sqIntro) .bs-stage__head .bs-h1 .l + .l { margin-left: .28em; }
+    .bs-stage:has(#sqIntro) .bs-stage__head #bsTitle .l + .l { margin-left: .24em; }
 
     /* a way to call, level with the step label: the header number is hidden
        at this width and this page has no call bar */
@@ -932,12 +932,9 @@ html.has-cine body { overflow: hidden; height: 100vh; }
 }
 
 
-/* ── THE CALM STOP — questions 11 to 24 ──────────────────────────────────────
-   These are not emergencies and Dr. Aronov's wording for them says so: postpone,
-   rescreen after recovery, obtain clearance. A blood-red takeover for "are you
-   pregnant" or "are you taking an antibiotic" frightens somebody for no clinical
-   reason, and a screen that cries wolf fourteen times out of twenty-four is a
-   screen nobody believes the ten times it matters.
+/* ── THE CALM STOP — question 14 ─────────────────────────────────────────────
+   Not an emergency. A blood-red takeover for "are you pregnant" frightens
+   somebody for no clinical reason.
 
    So this one stays inside the card, in the house palette. It is still an
    unmistakable stop — the rule is gold, the heading says it plainly, and there
@@ -994,3 +991,16 @@ html.has-cine body { overflow: hidden; height: 100vh; }
     text-transform: uppercase; color: var(--gold-deep); user-select: all;
 }
 .bs-done__ref[hidden] { display: none; }
+
+.bs-done__review {
+    margin: 1.4rem 0 0; padding: 1.15rem 1.35rem; max-width: 62ch;
+    border-left: 2px solid var(--gold); background: rgba(193,150,63,.07);
+}
+.bs-done__review[hidden], .bs-done__review [hidden] { display: none; }
+.bs-done__review p { margin: 0 0 .7rem; font-size: .92rem; line-height: 1.68; color: var(--ink-soft); }
+.bs-done__review p:last-child { margin-bottom: 0; }
+.bs-done__review .bs-done__review-flag {
+    display: flex; align-items: center; gap: .45rem; margin-bottom: .5rem;
+    font-family: var(--data); font-size: .66rem; font-weight: 600; letter-spacing: .14em;
+    text-transform: uppercase; color: var(--gold-deep);
+}

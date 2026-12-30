@@ -14,11 +14,8 @@
    The patient-facing chain is TWO steps, both online, both free:
 
      1. INTAKE  — name, email, phone, which infusion.   (review.html embeds it)
-     2. URGENT  — twelve yes/no urgent-symptom questions.
-                  Any "yes" hides the submit button entirely, so a patient
-                  reporting an emergency symptom cannot submit and no record
-                  is created. All "no" submits, and the thank-you page tells
-                  them the practice will call within 24–48 hours.
+     2. SCREENING — the pre-infusion questions, built into review-safety/.
+                  See THE SCREENING further down.
 
    There is no third step and no payment. The full medical history is a
    separate Jotform the practice fills out WITH the patient on an iPad in the
@@ -466,6 +463,15 @@ const greet = () => {
             ref.hidden = false;
         }
     }
+
+    /* #r1: an answer needs physician review. #r2: the same, and one of them was
+       about a current infection. Read once, then dropped from the address bar. */
+    const review = $('#bsReview');
+    if (review && /^#r[12]$/.test(location.hash)) {
+        review.hidden = false;
+        $('#bsReviewInf').hidden = location.hash !== '#r2';
+        history.replaceState?.(null, '', location.pathname + location.search);
+    }
 };
 
 
@@ -505,140 +511,155 @@ const nameCine = () => {
 /* ═══════════════════════════════════════════════════════════════════════════
    THE SCREENING — review-safety.html
    ───────────────────────────────────────────────────────────────────────────
-   The twenty-four questions used to live inside a Jotform iframe on this page.
-   They are ours now, so they live here, beside the code that paints the room
-   they sit in. Nothing above this line needed to change: the card kept the id
-   #screeningForm that rise() animates, and it has no #ctScreenFrame, so
-   embed() bails out on its own and scrub() still runs.
+   Dr. Aronov's Pre-Infusion Medical Safety Screening Questionnaire (Dec 2026):
+   fourteen questions in five sections, 5 split into 5A and 5B, one per screen,
+   yes or no. It replaced the earlier twenty-four.
 
-   THE RULES, from Dr. Aronov's screening document:
-     - Twenty-four questions, one per screen, yes or no. No "unsure" option.
-     - Any yes is a hard stop. The assigned explanation shows immediately.
-       No appointment is scheduled and nothing is submitted.
-     - Questions 1-10 are emergencies: the explanation carries a 911 dialler.
-     - All twenty-four no, and only then, reveals the contact form.
-     - Passing is not approval, and this must never say that it is.
+   What a YES does is set per question by `yes`:
+     'emergency'  the red screen with the 911 dialler. Nothing is submitted.
+     'urgent'     the same red screen; the practice is told, so nobody books it.
+     'decline'    the calm stop inside the card; the practice is told.
+     'review'     not a stop. The patient sees a short note and carries on, and
+                  the record says a physician must look before anything is booked.
+   Passing is not approval, and this must never say that it is.
 
    WHERE THE ANSWERS LIVE: in ANSWERS below, in memory, and nowhere else.
-   Nothing reaches localStorage, sessionStorage, a cookie or the query string,
-   and no request leaves the page until the contact form is sent on a pass. A
-   stop is therefore recorded nowhere, deliberately — somebody told to call 911
-   has not consented to the practice holding a note that they reported chest
-   pain, and the practice has no use for one.
+   Nothing reaches localStorage, sessionStorage, a cookie or the query string.
    ═══════════════════════════════════════════════════════════════════════════ */
 
-/* ▸ CLINICAL COPY — Dr. Aronov's wording, verbatim. Do not reword, reorder or
-   renumber. `e: true` marks questions 1–10, which get the 911 dialler. */
-const QUESTIONS = [
-  { e: true,
-    q: 'Are you currently experiencing chest pain, pressure, squeezing or tightness, with or without pain spreading to your arm, shoulder, back, neck or jaw?',
-    r: 'These symptoms may indicate a heart emergency. Stop and call 911 now.' },
-  { e: true,
-    q: 'Are you experiencing new or severe shortness of breath, difficulty breathing, or blue or gray lips?',
-    r: 'These symptoms may indicate a serious heart or breathing problem. Stop and call 911 now.' },
-  { e: true,
-    q: 'Are you experiencing fainting, near-fainting, or a rapid or irregular heartbeat with chest pain, severe weakness or dizziness?',
-    r: 'These symptoms may indicate a serious heart or circulation problem. Stop and call 911 now.' },
-  { e: true,
-    q: 'Are you experiencing swelling of your lips, tongue or throat, or difficulty breathing from a possible allergic reaction?',
-    r: 'This may be anaphylaxis, a life-threatening emergency. Follow your emergency allergy plan and call 911 now.' },
-  { e: true,
-    q: 'Do you have a blood pressure above 180/120 with chest pain, shortness of breath, weakness, numbness, vision changes or difficulty speaking?',
-    r: 'This may be a blood-pressure emergency. Stop and call 911 now.' },
-  { e: true,
-    q: 'Are you experiencing sudden one-sided weakness or numbness, facial drooping, confusion, or difficulty speaking or understanding speech?',
-    r: 'These may be stroke symptoms. Call 911 now.' },
-  { e: true,
-    q: 'Are you experiencing sudden vision loss, new double or blurred vision, loss of balance, a new seizure or loss of consciousness?',
-    r: 'These symptoms may indicate a neurologic emergency. Stop and call 911 now.' },
-  { e: true,
-    q: 'Are you experiencing a sudden, severe headache or the \u201Cworst headache\u201D of your life?',
-    r: 'This may indicate a neurologic emergency. Call 911 now.' },
-  { e: true,
-    q: 'Are you experiencing severe or worsening abdominal pain, a hard or swollen abdomen, or vomiting with inability to pass stool or gas?',
-    r: 'These symptoms may require emergency treatment. Seek emergency care now.' },
-  { e: true,
-    q: 'Are you vomiting blood or coffee-ground material, or passing black, tarry or bloody stool?',
-    r: 'These symptoms may indicate internal bleeding. Seek emergency care now.' },
+/* ▸ CLINICAL COPY — Dr. Aronov's wording for every title, question, list and
+   hint. Do not reword, reorder or renumber. */
+const SECTIONS = {
+    1: 'Emergency Symptoms & Allergies',
+    2: 'Acute Illness, Infection & Dehydration',
+    3: 'Kidney, Heart & Liver Health',
+    4: 'Recent Medical Events & Upcoming Procedures',
+    5: 'Pregnancy & Breastfeeding',
+};
 
-  { e: false,
-    q: 'Do you have a fever, shaking chills, contagious illness, suspected infection, or a red, warm, painful or draining wound or abscess?',
-    r: 'Elective infusions are postponed during active or suspected infection. Obtain medical care and rescreen after recovery.' },
-  { e: false,
-    q: 'Are you taking an antibiotic or antiviral medication for an unresolved acute infection?',
-    r: 'Postpone the infusion until the infection and treatment have resolved, or your clinician confirms you are stable.' },
-  /* 13A–13C replaced the old question 13 (Oct 2026, Dr. Aronov's wording).
-     13A is the one question where YES does not end the screening: it flags the
-     patient for physician review and the screening continues to 13B and 13C,
-     which DO end it on a yes. */
-  { e: false, n: '13A', stopOn: null,
-    q: 'After a suspected stomach bug or food poisoning within the past 72 hours, are your symptoms mild and improving, AND are all of the following true?',
+const NOW_ANY = 'Are you currently experiencing any of the following?';
+const REVIEW  = 'Our physician will review this answer before your IV infusion can be scheduled. Please continue with the remaining questions.';
+const CLEAR   = 'Our physician needs to review this answer and give medical clearance before an IV infusion can be scheduled. Please continue with the remaining questions.';
+const URGENT_LINE = 'If you are currently experiencing any emergency symptoms, contact emergency services or go to the nearest emergency room immediately. Do not wait to complete this form.';
+const ADJUNCT_LINE = 'Immune-supportive IV infusions are wellness adjuncts and do not replace prescribed medical treatments for active infections.';
+
+const QUESTIONS = [
+  { n: '1', sec: 1, t: 'Cardiac & Respiratory Symptoms', yes: 'emergency',
+    q: NOW_ANY,
     list: [
-      'You can keep small sips of liquids down.',
-      'You continue to urinate regularly.',
-      'You are alert and can walk safely without significant dizziness.',
-      'You have no blood in vomit or stool, severe abdominal pain, or high fever.',
+      'Chest pain, pressure, squeezing, or tightness (with or without pain spreading to your arm, shoulder, back, neck, or jaw)',
+      'New or severe shortness of breath, or difficulty breathing',
+      'Blue or gray tint to your lips or fingernails',
     ],
-    hint: 'If you have not had a stomach bug or food poisoning in the past 72 hours, answer No.',
-    yesNote: 'You may be considered for an appointment after physician review, provided you answer No to both questions below. The physician must assess your vital signs, abdomen, hydration, and any infection-control concerns before treatment.' },
-  { e: false, n: '13B',
-    q: 'Are you currently experiencing repeated vomiting that prevents adequate drinking, urinating much less than usual, significant dizziness when standing, fever above 102\u00B0F, bloody diarrhea, diarrhea lasting more than two days, or symptoms that are getting worse?',
-    r: 'An IV clinic appointment is not appropriate at this time. Seek evaluation in an emergency department today. If you have any symptoms in question 13C, seek emergency care immediately.',
-    /* Shown on the 13B stop screen, because its instruction points at 13C and
-       a patient stopped at 13B never sees 13C. Her 13C wording, verbatim. */
-    more: {
-        title: 'Question 13C',
-        q: 'Are you currently confused, have you fainted during this illness, are you unable to stand or walk safely, have you stopped urinating, or do you have severe or rapidly worsening abdominal pain, vomiting blood, substantial rectal bleeding, or black, tarry stools?',
-        act: 'If Yes: Seek emergency care NOW. Call 911 for confusion, fainting, inability to stand safely, or substantial bleeding. Otherwise, have someone take you to the nearest emergency department immediately. Do not drive yourself.',
-        foot: 'Do not wait for a response to this screening form when urgent or emergency symptoms are present.',
-    } },
-  { e: true, n: '13C',
-    q: 'Are you currently confused, have you fainted during this illness, are you unable to stand or walk safely, have you stopped urinating, or do you have severe or rapidly worsening abdominal pain, vomiting blood, substantial rectal bleeding, or black, tarry stools?',
-    r: 'Seek emergency care NOW. Call 911 for confusion, fainting, inability to stand safely, or substantial bleeding. Otherwise, have someone take you to the nearest emergency department immediately. Do not drive yourself.' },
-  { e: false,
-    q: 'Do you receive dialysis, have Stage 4 or 5 kidney disease, a Glomerular Filtration Rate below 30, or produce very little or no urine?',
-    r: 'Advanced kidney disease requires specialist fluid and electrolyte management. Alpha Vital Elite cannot offer an elective infusion.' },
-  { e: false,
-    q: 'Have you been told to restrict fluids because of kidney or heart disease, or have worsening swelling, rapid unexplained weight gain or fluid-related shortness of breath?',
-    r: 'An elective infusion could worsen fluid overload. Alpha Vital Elite cannot offer one.' },
-  { e: false,
-    q: 'Have you recently had repeated blood-pressure readings of 180/120 or higher, even without emergency symptoms?',
-    r: 'Contact your clinician promptly for evaluation and blood-pressure management before considering an infusion.' },
-  { e: false,
-    q: 'Have you been diagnosed with cirrhosis, liver failure, portal hypertension, ascites, hepatic encephalopathy or liver-related jaundice?',
-    r: 'Advanced liver disease requires specialist-directed management. Alpha Vital Elite cannot offer an elective infusion.' },
-  { e: false,
-    q: 'In the past 30 days, have you visited an emergency department, been hospitalized, had surgery or anesthesia, or suffered a serious injury and are still recovering, symptomatic, restricted or awaiting follow-up or clearance?',
-    r: 'Complete follow-up and obtain medical clearance before reconsidering an infusion.' },
-  { e: false,
-    q: 'Within the next 14 days, are you scheduled for surgery, hospitalization or an invasive procedure involving anesthesia, sedation, fasting, bowel preparation or medication changes?',
-    r: 'Complete the procedure and recovery before reconsidering an infusion.' },
-  { e: false,
-    q: 'Are you experiencing or being evaluated for a new, unexplained or worsening symptom without completed testing, diagnosis, treatment or follow-up?',
-    r: 'Complete the recommended medical evaluation before considering an elective infusion.' },
-  { e: false,
-    q: 'In the past three months, have you had a heart attack, acute coronary syndrome, unstable angina, coronary stent, cardiac or major vascular surgery, or hospitalization for heart failure or a serious arrhythmia?',
-    r: 'Recent heart or vascular events require specialist-directed care. Alpha Vital Elite cannot offer an elective infusion while risk remains.' },
-  { e: false,
-    q: 'In the past month, have you had a stroke or TIA, or do you have an untreated, recently repaired or actively evaluated cerebral aneurysm?',
-    r: 'These conditions require specialist-directed care. Alpha Vital Elite cannot offer an elective infusion while risk remains.' },
-  { e: false,
-    q: 'Have you ever had anaphylaxis, needed emergency epinephrine, had a severe insect-sting reaction, been prescribed an epinephrine device, had a severe reaction to an infusion, injection, medication or contrast, or been diagnosed with sulfite sensitivity or sulfite-triggered asthma?',
-    r: 'This history indicates risk of a severe allergic reaction requiring emergency care. Alpha Vital Elite cannot offer an elective infusion.' },
-  { e: false,
-    q: 'Are you pregnant, possibly pregnant or breastfeeding?',
+    r: 'These symptoms may indicate a serious heart or breathing problem. Stop and call 911 now.' },
+  { n: '2', sec: 1, t: 'Blood Pressure & Heart Rhythm', yes: 'emergency',
+    q: NOW_ANY,
+    list: [
+      'Fainting or feeling like you are about to faint',
+      'A rapid or irregular heartbeat paired with chest pain, severe weakness, or dizziness',
+      'Unusually high blood pressure paired with chest pain, shortness of breath, severe headache, weakness/numbness, blurred vision, confusion, or trouble speaking',
+    ],
+    hint: 'High blood pressure without these symptoms does not automatically disqualify you. Our physician will check and evaluate your blood pressure before treatment.',
+    r: 'These symptoms may indicate a serious heart or circulation problem. Stop and call 911 now.' },
+  { n: '3', sec: 1, t: 'Neurological Symptoms', yes: 'emergency',
+    q: NOW_ANY,
+    list: [
+      'Sudden weakness or numbness (especially on one side of the body) or facial drooping',
+      'Sudden confusion, trouble speaking, or difficulty understanding speech',
+      'Sudden vision changes or loss of balance',
+      'A new seizure, loss of consciousness, or a sudden, severe headache',
+    ],
+    r: 'These may be symptoms of a stroke or another neurologic emergency. Stop and call 911 now.' },
+  { n: '4', sec: 1, t: 'Abdominal & Gastrointestinal Emergencies', yes: 'emergency',
+    q: NOW_ANY,
+    list: [
+      'Severe or worsening abdominal pain, or a hard, swollen abdomen',
+      'Vomiting paired with an inability to pass stool or gas',
+      'Vomiting blood or material that looks like coffee grounds',
+      'Bloody stools or black, tarry stools',
+    ],
+    r: 'These symptoms may require emergency treatment. Seek emergency care now.' },
+  { n: '5A', sec: 1, t: 'Active Allergic Reaction', yes: 'emergency',
+    q: 'Are you currently experiencing swelling of your lips, tongue, or throat, or difficulty breathing due to a possible allergic reaction?',
+    hint: 'If Yes, stop immediately and contact emergency services.',
+    r: 'This may be anaphylaxis, a life-threatening emergency. Follow your emergency allergy plan and call 911 now.' },
+  { n: '5B', sec: 1, t: 'History of Severe Allergies', yes: 'review',
+    q: 'Have you ever experienced any of the following?',
+    list: [
+      'A severe allergic reaction (anaphylaxis) or a reaction requiring emergency epinephrine (EpiPen)',
+      'A severe reaction to a previous IV infusion, injection, medication, contrast dye, or insect sting',
+      'A diagnosis of sulfite sensitivity or sulfite-triggered asthma',
+    ],
+    hint: 'A history of severe allergies does not automatically disqualify you, but it requires physician review before scheduling.',
+    note: [REVIEW],
+    flag: 'Physician review and ingredient check before booking.' },
+
+  { n: '6', sec: 2, t: 'Severe Infection', yes: 'urgent',
+    q: 'Are you currently experiencing severe or rapidly worsening infection symptoms, persistent uncontrollable shaking chills, confusion, or extreme weakness?',
+    r: 'These may be symptoms of a severe infection. Get urgent or emergency medical evaluation now.' },
+  { n: '7', sec: 2, t: 'Viral Illness & Current Medications', yes: 'review',
+    q: 'Are you currently experiencing cold or flu-like symptoms, a fever, RSV, or another acute infection\u2014or are you currently taking antibiotics or antiviral medications?',
+    hint: 'Answering Yes does not automatically disqualify you from receiving an immune-supportive IV infusion. Please finish the form so our physician can review your medications, assess your symptoms, and arrange any necessary infection-control precautions.',
+    note: [REVIEW, ADJUNCT_LINE],
+    infection: true,
+    flag: 'Physician review before booking: medication compatibility and infection-control precautions.' },
+  { n: '8', sec: 2, t: 'Stomach Virus, Food Poisoning & Dehydration', yes: 'review', hold: true,
+    q: 'If you currently have vomiting, diarrhea, a stomach virus, or suspected food poisoning, do you also have any of the following? (If you have no stomach symptoms, select No.)',
+    list: [
+      'Persistent vomiting that prevents you from keeping fluids down',
+      'Significantly decreased or absent urination',
+      'Severe dizziness when standing or trouble walking safely',
+      'Bloody diarrhea or diarrhea lasting more than 48 hours',
+      'A persistent high fever or rapidly worsening symptoms',
+    ],
+    hint: 'Mild stomach viruses, uncomplicated food poisoning, and mild dehydration do not automatically disqualify you from IV hydration. Our physician will determine your eligibility.',
+    note: [REVIEW, URGENT_LINE],
+    flag: 'Physician triage before booking: severity and whether an outpatient visit is suitable.' },
+
+  { n: '9', sec: 3, t: 'Kidney Function & Fluid Restrictions', yes: 'review', hold: true,
+    q: 'Do any of the following apply to you?',
+    list: [
+      'You receive dialysis, have Stage 4 or 5 kidney disease, or have been told your kidneys have severely reduced filtering function',
+      'A doctor has instructed you to restrict your fluid intake due to heart or kidney disease',
+      'You are experiencing significantly decreased urine output, worsening swelling, rapid unexplained weight gain, or shortness of breath from fluid buildup',
+    ],
+    note: [CLEAR, URGENT_LINE],
+    flag: 'Physician medical clearance before booking.' },
+  { n: '10', sec: 3, t: 'Liver Disease', yes: 'review', hold: true,
+    q: 'Have you ever been diagnosed with cirrhosis, liver failure, portal hypertension, fluid buildup in the abdomen (ascites), confusion caused by liver disease (hepatic encephalopathy), or liver-related jaundice?',
+    note: [CLEAR],
+    flag: 'Physician medical clearance before booking.' },
+
+  { n: '11', sec: 4, t: 'Recent or Upcoming Procedures', yes: 'review', hold: true,
+    q: 'Do either of the following apply to you?',
+    list: [
+      'Past 30 days: You had an emergency room visit, hospitalization, surgery, anesthesia, or serious injury and are still recovering, having symptoms, under medical restrictions, or waiting for medical clearance',
+      'Next 14 days: You are scheduled for surgery, hospitalization, or an invasive medical procedure',
+    ],
+    note: [CLEAR],
+    flag: 'Physician medical clearance before booking.' },
+  { n: '12', sec: 4, t: 'Unresolved Medical Symptoms', yes: 'review', hold: true,
+    q: 'Are you currently experiencing any new, unexplained, or worsening symptoms for which medical evaluation, testing, or follow-up has not yet been completed?',
+    note: [CLEAR, URGENT_LINE],
+    flag: 'Physician medical clearance before booking.' },
+  { n: '13', sec: 4, t: 'Recent Heart or Brain Events', yes: 'review', hold: true,
+    q: 'Do any of the following apply to you?',
+    list: [
+      'Past 3 months: Heart attack, acute coronary syndrome, unstable angina, coronary stent placement, heart or major vascular surgery, or hospitalization for heart failure or a serious irregular heartbeat',
+      'Past 30 days: Stroke or mini-stroke (TIA)',
+      'Current: An untreated, recently repaired, or actively monitored brain aneurysm',
+    ],
+    note: [CLEAR],
+    flag: 'Physician medical clearance before booking.' },
+
+  { n: '14', sec: 5, t: 'Pregnancy & Breastfeeding', yes: 'decline',
+    q: 'Are you currently pregnant, possibly pregnant, or breastfeeding?',
     r: 'Elective IV ingredients may not be safe or appropriately dosed during pregnancy or breastfeeding. Alpha Vital Elite does not offer infusions during this time.' },
 ];
+const TOTAL = 14;                       /* 5A and 5B are both question 5 */
 
-{
-    let k = 0;
-    QUESTIONS.forEach((item) => {
-        if (item.n) k = parseInt(item.n, 10);
-        else item.n = String(++k);
-        if (item.stopOn === undefined) item.stopOn = 'yes';
-    });
-}
-const flagged = () => QUESTIONS.some((item, i) => item.yesNote && ANSWERS[i] === 'yes');
+/* Every "review" question answered yes, in order. */
+const flags = () => QUESTIONS.filter((item, i) => item.yes === 'review' && ANSWERS[i] === 'yes');
 
 
 /* ▸ JOTFORM — two forms, both on the practice's HIPAA account.
@@ -668,10 +689,9 @@ const JOTFORM = {
         },
     },
 
-    /* Step 2 — sent when the screening ends, on a pass OR a stop. Because the
-       details are already in hand by then, a stop is now attributable: Dr.
-       Aronov learns that somebody was turned away, at which question and why,
-       which she could not see when contact came last. */
+    /* Step 2 — sent when the screening is finished, or when an 'urgent' or
+       'decline' answer ends it, so the practice knows not to book. An
+       'emergency' answer sends nothing. */
     answers: {
         action: 'https://hipaa-submit.jotform.com/submit/262505471570051',
         formID: '262505471570051',
@@ -766,19 +786,19 @@ const post = (cfg, values) => {
 };
 
 /* Every question and its answer, as Dr. Aronov would read it down the page.
-   Unanswered questions are marked rather than omitted, so a stop at question 3
-   does not look like a form that lost twenty-one fields. */
+   Unanswered questions are marked rather than omitted, so a stop at question 6
+   does not look like a form that lost half its fields. */
 const answerLog = () => QUESTIONS.map((item, n) => {
     const a = ANSWERS[n];
-    return item.n + '. ' + item.q
+    return item.n + '. ' + item.t + '\n   ' + item.q
          + (item.list ? '\n   - ' + item.list.join('\n   - ') : '')
          + '\n   ANSWER: ' + (a ? a.toUpperCase() : 'not reached')
-         + (item.yesNote && a === 'yes' ? '  \u2192 PHYSICIAN REVIEW REQUIRED' : '');
+         + (item.flag && a === 'yes' ? '  \u2192 ' + item.flag.toUpperCase() : '');
 }).join('\n\n');
 
 
 /* ── THE RAIL ────────────────────────────────────────────────────────────────
-   Twenty-four ticks, one per question, built once at boot. A percentage bar
+   One tick per question, built once at boot. A percentage bar
    would say "partway through"; this says how many questions there are and
    exactly which one you are on, which is what somebody actually wants to know
    at question seven. */
@@ -841,6 +861,13 @@ const screener = () => {
             const num  = $('#sqBarNum');  if (num)  num.textContent  = one ? 'I' : 'II';
             const lab  = $('#sqBarStep'); if (lab)  lab.textContent  = one ? 'Your information' : 'Safety screening';
             const eye  = $('#bsEyebrow'); if (eye)  eye.textContent  = one ? 'Step one of two' : 'Step two of two';
+            if (!one) {
+                const [h1a, h1b] = document.querySelectorAll('#bsTitle .l > span');
+                if (h1a && h1b) { h1a.textContent = 'Safety'; h1b.innerHTML = '<em>screening.</em>'; }
+                const lede = $('#bsLede');
+                if (lede) lede.textContent = 'Please answer Yes or No to each question below. Certain responses require '
+                    + 'a quick review by our physician before your IV infusion can be scheduled.';
+            }
             if (side) {
                 side.dataset.numeral = one ? 'I' : 'II';
                 side.dataset.fill = one ? '0' : '1';
@@ -861,24 +888,40 @@ const screener = () => {
         });
         const item = QUESTIONS[step];
         now.textContent = item.n;
+        $('#sqSec').textContent = 'Section ' + item.sec + ' \u00B7 ' + SECTIONS[item.sec];
+        $('#sqTopic').textContent = item.t;
         qText.textContent = item.q;
 
-        /* 13A carries a checklist, a how-to-answer hint and a note shown on a
-           yes. Every other question has none of these and they stay hidden. */
+        /* Most questions carry a list, some a note on how to answer. The time
+           window that opens an item ("Past 30 days:") is set in bold. */
         const list = $('#sqList'), hint = $('#sqHint');
         list.replaceChildren(...(item.list || []).map((t) => {
-            const li = document.createElement('li'); li.textContent = t; return li;
+            const li = document.createElement('li');
+            const win = /^(Past|Next|Current)[^:]*:/.exec(t);
+            if (win) {
+                const b = document.createElement('b'); b.textContent = win[0];
+                li.append(b, t.slice(win[0].length));
+            } else li.textContent = t;
+            return li;
         }));
         list.hidden = !item.list;
         hint.textContent = item.hint || '';
         hint.hidden = !item.hint;
         $('#sqNote').hidden = true;
         $('#sqAns').hidden = false;
+        $('#sqBackText').textContent = 'Previous question';
 
         back.hidden = step === 0;
         head.hidden = false;
         pane('sqQuestion');
         qText.focus({ preventScroll: true });        /* hear the question first */
+
+        /* The lists make some questions taller than a phone. If the last answer
+           was tapped with the top of the card scrolled away, bring it back. */
+        const bar = $('#head')?.getBoundingClientRect().bottom || 0;
+        if (head.getBoundingClientRect().top < Math.max(bar, 0)) {
+            head.scrollIntoView({ behavior: RM.matches ? 'auto' : 'smooth', block: 'start' });
+        }
 
         /* Retrigger the keyframe. The reflow read is the documented way to
            restart a CSS animation and is cheaper than building a tween. */
@@ -894,54 +937,43 @@ const screener = () => {
     /* ── record ───────────────────────────────────────────────────────────── */
     const record = (outcome, n) => {
         const item = n == null ? null : QUESTIONS[n];
+        const up = flags();
+        const nums = up.map((f) => 'Q' + f.n).join(', ');
         return post(JOTFORM.answers, {
             ref:       REF,
             name:      PATIENT.first + ' ' + PATIENT.last,
             email:     PATIENT.email,
             phone:     PATIENT.phone,
             drip:      PATIENT.drip,
-            outcome:   outcome === 'PASSED' && flagged()
-                         ? 'PASSED \u2014 PHYSICIAN REVIEW REQUIRED (13A: recent stomach bug, mild and improving)'
-                         : outcome,
-            stoppedAt: item ? 'Question ' + item.n + ' of 24' : 'None',
+            outcome:   item ? outcome
+                     : up.some((f) => f.hold) ? 'DO NOT BOOK YET \u2014 PHYSICIAN CLEARANCE REQUIRED (' + nums + ')'
+                     : up.length ? 'PHYSICIAN REVIEW REQUIRED BEFORE BOOKING (' + nums + ')'
+                     : outcome,
+            stoppedAt: item ? 'Question ' + item.n + ' of ' + TOTAL : 'None',
             reason:    item ? item.r
-                     : flagged()
-                         ? 'Answered Yes to 13A (recent stomach bug, mild and improving) and No to every other question. Physician must assess vital signs, abdomen, hydration and infection-control concerns before treatment.'
-                         : 'Answered No to all questions.',
-            emergency: item && item.e ? 'YES \u2014 911 instruction shown' : 'No',
+                     : up.length ? up.map((f) => 'Answered Yes to Q' + f.n + ' (' + f.t + '). ' + f.flag).join('\n')
+                     : 'Answered No to all questions.',
+            emergency: item && item.yes === 'urgent' ? 'YES \u2014 911 instruction shown' : 'No',
             log:       answerLog(),
         });
     };
 
     /* ── stop ─────────────────────────────────────────────────────────────────
-       Two treatments, decided by the question rather than by the code's
-       convenience. Questions 1-10 are emergencies and take over the viewport;
-       11-24 stay in the card, in the house palette, because her wording for
-       them says postpone and rescreen, not call 911. A screen that cries wolf
-       fourteen times out of twenty-four is not believed the ten times it counts.
+       Two treatments, decided by the question. 'emergency' and 'urgent' take
+       over the viewport; 'decline' stays in the card, in the house palette,
+       because it is not an alarm.
 
-       The record is posted first and does not block — a slow network must never
-       hold up a 911 screen. */
+       Where there is a record it is posted first and does not block — a slow
+       network must never hold up a 911 screen. */
     const stop = (n) => {
         const item = QUESTIONS[n];
-        const ref = 'Question ' + item.n + ' of 24 \u00B7 Screening ended \u00B7 Ref ' + REF;
-        record('STOPPED', n);
+        const sent = item.yes !== 'emergency';
+        const ref = 'Question ' + item.n + ' of ' + TOTAL + ' \u00B7 Screening ended \u00B7 Ref ' + REF;
+        if (sent) record('STOPPED', n);
 
-        if (!item.e) {
+        if (item.yes === 'decline') {
             head.hidden = true;
             $('#sqStopReason').textContent = item.r;
-            const more = $('#sqStopMore');
-            more.replaceChildren();
-            if (item.more) {
-                const line = (cls, text) => {
-                    const p = document.createElement('p'); p.className = cls; p.textContent = text; more.appendChild(p);
-                };
-                line('sq-stop__more-title', item.more.title);
-                line('sq-stop__more-q', item.more.q);
-                line('sq-stop__more-act', item.more.act);
-                line('sq-stop__more-foot', item.more.foot);
-            }
-            more.hidden = !item.more;
             $('#sqStopRef').textContent = ref;
             pane('sqStop');
             $('#sqStopReason').focus({ preventScroll: true });
@@ -950,8 +982,9 @@ const screener = () => {
         }
 
         $('#sqHaltReason').textContent = item.r;
-        $('#sqHaltBody').innerHTML = 'Do not wait for a call back, and do not drive '
-            + 'yourself. <b>Alpha Vital Elite is not an emergency or urgent-care facility.</b>';
+        $('#sqHaltBody').innerHTML = 'Call 911 or go to the nearest emergency room. Do not wait for a call back, '
+            + 'and do not drive yourself. <b>Alpha Vital Elite is not an emergency or urgent-care facility.</b> '
+            + (sent ? 'No appointment has been scheduled.' : 'Your answers have not been submitted, and no appointment has been scheduled.');
         $('#sqHaltRef').textContent = ref;
         $('#sqHaltCall').hidden = false;
 
@@ -963,7 +996,7 @@ const screener = () => {
         $('#sqCall').focus({ preventScroll: true });
     };
 
-    /* A mis-tap on a 24-question form is far likelier than a fabricated symptom,
+    /* A mis-tap on a long form is far likelier than a fabricated symptom,
        so the way back exists. The correction is posted as its own record rather
        than replacing the first — an audit trail that can only be added to. */
     const unstop = () => {
@@ -990,7 +1023,13 @@ const screener = () => {
        we go anyway rather than trapping somebody on a spinner. */
     const pass = () => {
         const sink = record('PASSED', null);
+        const up = flags();
         head.hidden = true;
+        if (up.length) {
+            $('#sqPassTitle').innerHTML = 'Your answers need <em>physician review.</em>';
+            $('#sqPassSub').textContent = 'Our physician will review your answers before an IV infusion can be scheduled.'
+                + (up.some((f) => f.infection) ? ' ' + ADJUNCT_LINE : '');
+        }
         $('#sqPassRef').textContent = 'Screening complete \u00B7 Ref ' + REF;
         pane('sqPass');
         card.scrollIntoView({ behavior: RM.matches ? 'auto' : 'smooth', block: 'start' });
@@ -1000,7 +1039,11 @@ const screener = () => {
             drip:  PATIENT.drip  || '',
             ref:   REF,
         });
-        const go = () => location.assign('../review-done/?' + q.toString());
+        /* The thank-you page words itself differently after a flagged answer. That
+           travels in the #fragment, which browsers never send to a server, and
+           the page removes it once read. */
+        const mark = !up.length ? '' : up.some((f) => f.infection) ? '#r2' : '#r1';
+        const go = () => location.assign('../review-done/?' + q.toString() + mark);
 
         let gone = false;
         const once = () => { if (!gone) { gone = true; go(); } };
@@ -1068,13 +1111,18 @@ const screener = () => {
             const item = QUESTIONS[step];
             const answer = btn.dataset.answer;
             ANSWERS[step] = answer;
-            if (answer === item.stopOn) { stop(step); return; }
-            /* 13A yes: not a stop. Show what it means, then carry on. */
-            if (answer === 'yes' && item.yesNote) {
-                $('#sqNoteText').textContent = item.yesNote;
+            if (answer === 'yes' && item.yes !== 'review') { stop(step); return; }
+            /* Not a stop. Say what happens with this answer, then carry on. */
+            if (answer === 'yes') {
+                $('#sqNoteText').replaceChildren(...item.note.map((t) => {
+                    const p = document.createElement('p'); p.textContent = t; return p;
+                }));
                 $('#sqAns').hidden = true;
                 $('#sqNote').hidden = false;
+                $('#sqBackText').textContent = 'Change this answer';
+                back.hidden = false;
                 $('#sqNoteGo').focus({ preventScroll: true });
+                $('#sqNote').scrollIntoView({ behavior: RM.matches ? 'auto' : 'smooth', block: 'nearest' });
                 return;
             }
             next();
@@ -1084,6 +1132,7 @@ const screener = () => {
     $('#sqNoteGo').addEventListener('click', next);
 
     back.addEventListener('click', () => {
+        if (!$('#sqNote').hidden) { ANSWERS.length = step; ask(); return; }   /* same question again */
         if (step === 0) return;
         step -= 1;
         ANSWERS.length = step;
